@@ -1,0 +1,76 @@
+{
+  "theme": "light",
+  "archetype": "Swiss & High-Contrast",
+  "typography": {
+    "heading_font": "Cabinet Grotesk",
+    "body_font": "Satoshi",
+    "mono_font": "JetBrains Mono",
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-black",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight font-bold",
+      "h3": "text-xl sm:text-2xl tracking-tight font-semibold",
+      "h4": "text-lg sm:text-xl tracking-tight font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm text-muted-foreground",
+      "overline": "text-xs font-mono tracking-[0.2em] uppercase"
+    }
+  },
+  "colors": {
+    "background": "#FAFAFA",
+    "foreground": "#0A0A0B",
+    "card": "#FFFFFF",
+    "card_foreground": "#0A0A0B",
+    "muted": "#F4F4F5",
+    "muted_foreground": "#71717A",
+    "primary": "#2563EB",
+    "primary_foreground": "#FFFFFF",
+    "secondary": "#18181B",
+    "secondary_foreground": "#FFFFFF",
+    "accent": "#E11D48",
+    "accent_foreground": "#FFFFFF",
+    "border": "#E4E4E7",
+    "input": "#E4E4E7",
+    "ring": "#2563EB",
+    "destructive": "#EF4444",
+    "success": "#10B981"
+  },
+  "surface_strategy": {
+    "general": "Flat solid surfaces with sharp edges (rounded-none or max rounded-sm). No soft shadows, rely on 1px borders for structure.",
+    "dashboard_cards": "border-collapse style layout or sharp individual cards with border-border.",
+    "header": "Crystal Glass (backdrop-blur-xl bg-white/80 border-b border-border) for marketing page. Solid white for dashboard."
+  },
+  "layout": {
+    "spacing_scale": "p-1, p-2, p-4, p-6, p-8, p-12, p-16, p-24, p-32",
+    "marketing_grid": "Grid cols-12, wide gaps (gap-8 to gap-12). Use asymmetry.",
+    "dashboard_grid": "Bento Grid: grid-cols-1 md:grid-cols-3 lg:grid-cols-4, tight gaps (gap-4 or gap-6). Utilize h-full."
+  },
+  "components_strategy": {
+    "marketing": "Custom HTML/Tailwind for layouts. Avoid rigid Shadcn wrappers for sections.",
+    "dashboard": "Shadcn/UI heavily customized (sharp corners, 1px borders).",
+    "charts": "Recharts (use mono_font for tooltips and axis labels, primary/accent colors for lines/bars)."
+  },
+  "icons": "lucide-react",
+  "media": {
+    "images": {
+      "hero_business_owner": "https://images.unsplash.com/photo-1771244678811-50c22f17c791?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwzfHxpbmRpYW4lMjBidXNpbmVzcyUyMG93bmVyJTIwb2ZmaWNlfGVufDB8fHx8MTc4MDU5MTg0N3ww&ixlib=rb-4.1.0&q=85",
+      "dashboard_abstract": "https://images.unsplash.com/photo-1686061594225-3e92c0cd51b0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxzdGFydHVwJTIwZGFzaGJvYXJkJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzgwNTkxODQ3fDA&ixlib=rb-4.1.0&q=85",
+      "clean_office": "https://images.pexels.com/photos/36123565/pexels-photo-36123565.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "avatar_1": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDU5MTg1M3ww&ixlib=rb-4.1.0&q=85",
+      "avatar_2": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDU5MTg1M3ww&ixlib=rb-4.1.0&q=85",
+      "avatar_3": "https://images.unsplash.com/photo-1607503873903-c5e95f80d7b9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHw0fHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDU5MTg1M3ww&ixlib=rb-4.1.0&q=85",
+      "avatar_4": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDU5MTg1M3ww&ixlib=rb-4.1.0&q=85",
+      "avatar_5": "https://images.pexels.com/photos/26872232/pexels-photo-26872232.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "avatar_6": "https://images.pexels.com/photos/12931653/pexels-photo-12931653.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the 'Swiss & High-Contrast' aesthetic. No purple AI-slop gradients. Avoid rounded corners; default to sharp edges or max 4px radius.",
+    "Implement Cabinet Grotesk for all headings, and Satoshi for body. Apply tracking-tight to headings over 32px.",
+    "Ensure 'data-testid' is attached to all key interaction points (e.g., data-testid='login-form-submit-button').",
+    "For the Analytics Dashboard, use pure 'bento-box' styling with 1px borders, avoiding generic white space padding issues.",
+    "Data visualization charts using Recharts must adhere to the high-contrast fintech palette (Blue, Charcoal, Accents).",
+    "Do not use generic blue/purple SaaS templates. Use stark white backgrounds, highly legible text, and energetic Signal Red/Blue for key CTAs.",
+    "Include a visible Header/Nav bar with a primary CTA.",
+    "Components must use explicit hover text colors (e.g. hover:bg-black hover:text-white) to maintain contrast."
+  ]
+}

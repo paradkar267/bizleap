@@ -1,0 +1,48 @@
+{
+  "summary": "Backend integration testing for Bizleap iteration 3 (4 real third-party integrations: Stripe Checkout test mode, file uploads, WhatsApp 360dialog, Meta Marketing API + lead webhook). All 21 new tests + 27 regression tests pass = 48/48 (100%).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "tests_executed": {
+    "stripe_checkout": "PASS - /checkout/session returns real https://checkout.stripe.com URL + cs_test_ session_id; /checkout/status does NOT activate sub when payment_status!='paid' (verified /me.subscription stays null); /webhook/stripe returns 400 on malformed body (no 500).",
+    "uploads": "PASS - PNG upload returns {url, filename, size}; url starts with PUBLIC_BASE_URL + /api/uploads/; GET on returned url returns HTTP 200 with PNG bytes; .txt rejected with 400; >5MB file rejected with 400.",
+    "whatsapp_fallback": "PASS - With D360_API_KEY empty, returns {ok:false, configured:false, details:{reason:'D360_API_KEY/D360_PHONE_ID not configured (running in simulation)'}}; lead.whatsapp_meta persisted with configured:false.",
+    "meta_webhook_verify": "PASS - GET with correct verify_token returns 'hello' (plain text). Wrong token returns 403.",
+    "meta_webhook_receive": "PASS - POST a Meta-shaped payload (no signature, META_APP_SECRET empty) saves lead with source='meta_ad' linked to campaign by meta_campaign_id; lead appears in /api/leads.",
+    "meta_campaign_launch": "PASS - With META_ACCESS_TOKEN empty, launch returns {ok:true, status:'active', meta:{configured:false, meta_campaign_id:'meta_sim_...'}}.",
+    "regression": "PASS - /auth/login, /auth/me, /plans, /brand/step1-4, /ai/ad-copy, /ai/creative, /campaigns CRUD, /leads + status filter + PATCH + CSV export, /analytics/dashboard, /admin/users, /admin/campaigns, /admin forbidden-for-user all green."
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_integrations.py",
+    "/app/backend/tests/test_bizleap_backend.py",
+    "/app/test_reports/pytest/integrations_results.xml",
+    "/app/test_reports/pytest/bizleap_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py is 1213 lines - approaching the recommended 700-line cap; consider splitting into modules (auth, brand, ai, campaigns, leads, payments, webhooks, uploads). Not blocking.",
+    "/api/uploads reads the entire file into memory before the 5MB size check (server.py:1085-1087). For a hostile client this is an OOM/DoS vector; use FastAPI's MAX_UPLOAD_SIZE / stream + cumulative byte counter, or rely on starlette's request size limit middleware.",
+    "/api/checkout/status/{session_id} uses os.environ['STRIPE_API_KEY'] without the .get() fallback used in /checkout/session (server.py:381). If STRIPE_API_KEY is ever unset this raises KeyError -> 500 instead of a clean 5xx with message. Minor.",
+    "/api/webhook/stripe catches all exceptions as 400; if the SDK ever returns a structured 'invalid signature' error, surfacing 401/403 would be more correct. Functional but slightly misleading.",
+    "/api/webhook/meta accepts ANY payload when META_APP_SECRET is empty. Test mode is fine, but the empty-secret path should log a WARN on every call so it's not silently left enabled in production.",
+    "meta_create_campaign() always falls back to 'meta_sim_...' id on real errors (server.py:744, 751). The 'configured:true, ok:false' branch silently masks the failure with a sim id — for prod debugging it would be cleaner to NOT set a sim id when real config exists and instead return ok:false so the UI can show an error.",
+    "/api/uploads/* is mounted as StaticFiles with no auth (server.py:1169). Anyone with the UUID-filename can fetch. Acceptable for marketing creative; not for any future private files."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_integrations.py (NEW - 21 tests covering all 4 integrations + regression)",
+    "/app/backend/tests/test_bizleap_backend.py (updated test_whatsapp_mocked -> test_whatsapp_graceful_fallback to match new contract)"
+  ],
+  "success_rate": {"backend": "100% (48/48: 21 new integration + 27 regression)", "frontend": "not tested this iteration"},
+  "test_credentials": "Admin admin@bizleap.in / Admin@123 (from /app/memory/test_credentials.md). Each run registers a fresh test_int_<rand>@example.com / Test@1234 user.",
+  "seed_data_creation": "Per run: 1 fresh test user, 1 brand, 1 campaign 'TEST_INT_Campaign' launched (~10 seeded leads), 1 Stripe test-mode checkout session (unpaid), 1 PNG uploaded to /app/backend/uploads/<user_id>/, 1 Meta-ad webhook lead.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend integrations (iteration 3) are 100% green. Both test files (test_bizleap_backend.py and test_integrations.py) can be re-run in any order. Frontend has a known HIGH-priority bug from iteration 2 (Onboarding step 3 auto-advance hides ai-job-card) that has NOT been re-verified in this iteration. The Stripe checkout flow on the new /api/checkout/session endpoint is real (test mode) and needs frontend wiring verification. The legacy /api/checkout endpoint still exists and still instant-activates subs - confirm UI now points to /api/checkout/session, not the legacy one.",
+  "rca_of_the_issue": "N/A - no failing tests. Pre-existing test_whatsapp_mocked in test_bizleap_backend.py was stale (expected old {mocked:true} contract); updated to assert new {ok, configured, details} contract per iteration-3 changes."
+}

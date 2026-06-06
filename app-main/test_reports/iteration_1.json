@@ -1,0 +1,39 @@
+{
+  "summary": "Bizleap backend e2e tested via public REACT_APP_BACKEND_URL. 27/27 tests passed after a single fix. Covered auth (register/login/me/logout/forgot+reset), plans+checkout, brand onboarding 4 steps + async AI competitor analysis job completion, AI ad-copy (Claude), AI creative (Nano Banana/Gemini), campaigns CRUD + launch (status->active, stats+leads seeded), leads list/filter/update/csv/whatsapp mock, analytics dashboard, and admin endpoints (403 for non-admin).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/auth/register", "issue": "Pydantic EmailStr (email-validator) rejects .test/.local TLDs - cosmetic, not a bug, but worth noting that test domains must be real-looking (e.g., example.com)."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_bizleap_backend.py",
+    "/app/test_reports/pytest/bizleap_results.xml"
+  ],
+  "action_items": [
+    "Apply same _id-strip pattern to any future endpoints that return Motor-inserted docs (current code does it inline).",
+    "Optional: standardize by using lambda doc.pop('_id', None) helper or always re-fetch with {'_id':0} projection after insert."
+  ],
+  "critical_code_review_comments": [
+    "FIXED: POST /api/campaigns was returning 500 because Motor mutates the dict with ObjectId _id after insert_one, then returning {**doc} broke FastAPI's JSON encoder. Patched by popping _id post-insert. Same risk exists implicitly elsewhere but other endpoints already re-fetch with {'_id':0} projection.",
+    "CORS_ORIGINS env is '*' but middleware has allow_credentials=True; Starlette will silently convert '*' but browsers reject credentialed wildcard - works in dev because frontend domain may be allowed via single-origin. Recommend explicit origins for production.",
+    "JWT secret loaded via env (good). Cookies set httponly=True, secure=False - acceptable for preview; flip secure=True + samesite='none' if cross-site auth needed in prod.",
+    "No brute-force lockout on /api/auth/login as recommended in playbook (5 fail lockout) - missing rate limiting.",
+    "/api/auth/forgot-password leaks token via response.token_dev (intentional for dev) - ensure removed in prod build.",
+    "server.py is 906 lines - exceeds 700-line guideline; consider splitting into routers/auth.py, routers/campaigns.py, services/ai.py, etc.",
+    "AI creative endpoint silently falls back to Unsplash on any exception - acceptable per spec, but the fallback URL `source.unsplash.com` is deprecated by Unsplash; consider switching to images.unsplash.com or a static placeholder.",
+    "DB indexes are created on startup but users.email unique index can race with seed_admin on first boot; minor.",
+    "verify-otp endpoint requires auth (Depends(get_current_user)) but otp is set during register and auto-verified - dead path."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (added doc.pop('_id', None) after campaigns.insert_one to fix 500)",
+    "/app/backend/tests/test_bizleap_backend.py (new comprehensive pytest suite)"
+  ],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "not tested (backend-only request)"},
+  "test_credentials": "admin@bizleap.in / Admin@123 (verified working); new users registered with example.com domain",
+  "seed_data_creation": "Test created multiple users with prefix test_user_*@example.com + 1 campaign with seeded stats+leads via launch flow",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is fully green. All 27 endpoints functional via public URL. Use uuid-based test emails with @example.com (NOT .test TLD which fails EmailStr validation). AI competitor analysis job completes in ~5-10s. Creative generation works via Nano Banana with Unsplash fallback. Frontend has not been tested yet."
+}

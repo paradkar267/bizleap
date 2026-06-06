@@ -1,0 +1,53 @@
+{
+  "summary": "Bizleap frontend e2e tested via public URL on 1920x1080. Walked full happy path: landing -> register -> 4-step onboarding -> dashboard KPIs/period toggles -> sidebar nav -> create campaign with AI copy+creative -> launch campaign (ACTIVE) -> leads detail/status/whatsapp -> analytics PDF -> AI Studio (copy + creative) -> billing subscribe -> logout. Out of all 18 listed test cases, 17 are PASS, 1 is a UX bug on onboarding step 3 (ai-job-card never visible to user).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Onboarding step 3 (Onboarding.jsx lines 37-51)",
+        "issue": "Clicking 'Continue' on step 3 starts the AI competitor job AND immediately advances to step 4 (setStep(step+1) runs unconditionally). The ai-job-card is rendered only inside Step3, so the user never sees the progress card or completion. Test spec explicitly says 'ai-job-card appears with progress polling. WAIT 8-15s for it to reach 100% / completed' — that is impossible as written because the step has already changed.",
+        "selector": "[data-testid=\"ai-job-card\"]",
+        "priority": "HIGH",
+        "fix_suggestion": "On step 3, on click of onboard-next, fire /brand/step3, set jobId, KEEP step=3 until jobStatus.status === 'completed' (or show a 'Skip' option). Only then advance to step 4. Alternatively render the ai-job-card on step 4 too, or as a top-level toast."
+      },
+      {
+        "component": "AI Studio creative (AIStudio.jsx)",
+        "issue": "Generated creative falls back to Unsplash with banner 'Used Unsplash fallback (LLM image gen unavailable)'. Functional but indicates the Nano Banana / Gemini image generation pipeline failed at runtime (no auth or quota?). Worth verifying EMERGENT_LLM_KEY image gen is configured.",
+        "selector": "img[alt=\"creative\"]",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "Logout",
+        "issue": "Logout redirects to /login instead of landing page '/'. Test spec said 'returns to landing'. Minor — landing is still reachable, but this is a UX/spec inconsistency.",
+        "selector": "[data-testid=\"logout-btn\"]",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Landing pricing", "issues": ["Pricing has 3 plans: starter / standard / growth. Test spec mentioned 'plan-scale' which does not exist in code or in /api/plans — spec typo, not a code bug."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_bizleap_backend.py (from prior iteration)",
+    "/app/test_reports/pytest/bizleap_results.xml (from prior iteration)"
+  ],
+  "action_items": [
+    "FIX (HIGH): Onboarding step 3 — do not auto-advance to step 4 when starting the AI competitor job; wait for jobStatus.status === 'completed' (with manual Skip), so the ai-job-card progress UI actually becomes visible to the user.",
+    "Investigate (MEDIUM): AI creative LLM image gen unavailable — Nano Banana / Gemini call is throwing and falling back to Unsplash. Check backend logs and EMERGENT_LLM_KEY for image gen support.",
+    "Polish (LOW): On logout, redirect to '/' (landing) instead of '/login' to match spec wording."
+  ],
+  "critical_code_review_comments": [
+    "Onboarding.jsx next(): step 3 branch fires step3 API + sets jobId but still falls through to setStep(step+1). This is the root cause of the 'ai-job-card never visible' bug. Should early-return on step 3 and gate transition on jobStatus.completed.",
+    "AIStudio.jsx silent fallback to Unsplash hides AI integration failure from the developer in production; consider an admin-visible error toast or backend log alert.",
+    "Logout flow target ('/login') differs from spec ('/'); pick one and update either the redirect or the spec."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (27/27 from previous iteration)", "frontend": "94% (17/18 critical flows pass; 1 onboarding step-3 UX bug)"},
+  "test_credentials": "Created new user test_ed95c530@example.com / password123 during run; admin@bizleap.in / Admin@123 from memory file remains valid.",
+  "seed_data_creation": "1 user registered, 1 brand created via 4-step onboarding, 1 campaign 'Diwali Sale' created+launched (auto-seeded ~10 leads + stats via mocked Meta API), 1 standard subscription activated via mocked Stripe.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is 100% green. Frontend has one HIGH-priority UX issue in Onboarding step 3 (auto-advance hides ai-job-card). All other 17 flows work correctly including AI copy gen (Claude ~6s), AI creative (with Unsplash fallback), campaign launch with seeded leads/stats, lead status updates with mocked WhatsApp, analytics PDF (opens new window), billing subscribe (instant activation), and logout. After main agent fixes step-3 auto-advance, retest only the onboarding flow.",
+  "rca of the issue": "Onboarding step 3 bug — in /app/frontend/src/pages/Onboarding.jsx next() function, the step-3 branch posts /brand/step3, sets jobId, then control falls through to setStep(step+1) which immediately renders Step4. The ai-job-card JSX lives inside Step3 only (line 202-220), so polling continues in the background but the UI is never shown. Reproduction: Register fresh user -> complete steps 1 & 2 -> on step 3 fill refs + click style + click Continue -> UI jumps to step 4 'Brand assets' with no AI job card visible. Mitigation: add `if (step === 3) { return; }` after `setJobId(data.job_id)` and instead enable a 'Continue' button only once `jobStatus?.status === 'completed' || 'failed'`."
+}
